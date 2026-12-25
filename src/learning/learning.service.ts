@@ -73,6 +73,12 @@ export class LearningService {
     return enrollment;
   }
 
+  // video ও content সহ lesson, শুধু নিজের enrollment এর জন্য
+  async getLessons(enrollmentId: number, studentId: number): Promise<Lesson[]> {
+    const { courseId } = await this.verifyEnrollmentOwnership(enrollmentId, studentId);
+    return this.lessonRepository.find({ where: { courseId }, order: { order: 'ASC', id: 'ASC' } });
+  }
+
   async markLessonComplete(
     enrollmentId: number,
     lessonId: number,

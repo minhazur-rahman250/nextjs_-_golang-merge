@@ -34,6 +34,7 @@ export class CourseService {
         ...(search ? { title: Like(`%${search}%`) } : {}),
       },
       relations: { teacher: true },
+      select: { teacher: { id: true, name: true } }, // teacher এর email পাবলিক না
       skip: (page - 1) * limit,
       take: limit,
       order: { createdAt: 'DESC' },
@@ -50,17 +51,23 @@ export class CourseService {
     });
   }
 
-  async findOne(id: number): Promise<Course> {
+  // পাবলিক: শুধু published course, আর lesson এর নাম। video ও content শুধু enroll করা student পায়
+  async findOne(id: number) {
     const course = await this.courseRepository.findOne({
-      where: { id },
+      where: { id, isPublished: true },
       relations: { teacher: true, lessons: true },
     });
     if (!course) throw new NotFoundException(`Course with id ${id} পাওয়া যায়নি`);
-    return course;
+    return {
+      ...course,
+      teacher: { id: course.teacher.id, name: course.teacher.name },
+      lessons: course.lessons.map(({ id, title, order }) => ({ id, title, order })),
+    };
   }
 
   private async verifyOwnership(courseId: number, teacherId: number): Promise<Course> {
-    const course = await this.findOne(courseId);
+    const course = await this.courseRepository.findOneBy({ id: courseId });
+    if (!course) throw new NotFoundException(`Course with id ${courseId} পাওয়া যায়নি`);
     if (course.teacherId !== teacherId) {
       throw new ForbiddenException('তুমি শুধু নিজের কোর্স এডিট করতে পারবে');
     }
