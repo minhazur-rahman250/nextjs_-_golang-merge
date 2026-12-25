@@ -33,6 +33,12 @@ export class LearningController {
     return this.learningService.markLessonComplete(enrollmentId, lessonId, user.userId);
   }
 
+  @Get(':enrollmentId/lessons')
+  @Roles(Role.STUDENT)
+  getLessons(@Param('enrollmentId', ParseIntPipe) enrollmentId: number, @CurrentUser() user:any) {
+    return this.learningService.getLessons(enrollmentId, user.userId);
+  }
+
   @Get(':enrollmentId/progress')
   @Roles(Role.STUDENT)
   getProgress(@Param('enrollmentId', ParseIntPipe) enrollmentId: number, @CurrentUser() user:any) {

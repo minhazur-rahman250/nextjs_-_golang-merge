@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { HttpModule } from '@nestjs/axios';
 import { ConfigModule } from '@nestjs/config';
+import { goServiceHttp } from '../common/go-service.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Course } from '../teaching/entities/course.entity.js';
 import { Lesson } from '../teaching/entities/lesson.entity.js';
@@ -10,7 +10,7 @@ import { SearchService } from './search.service.js';
 
 @Module({
   imports: [
-    HttpModule.register({ timeout: 5000 }),
+    goServiceHttp(),
     ConfigModule,
     TypeOrmModule.forFeature([Course, Lesson, Enrollment, User]),
   ],

@@ -6,9 +6,6 @@ import { AxiosError } from 'axios';
 
 @Injectable()
 export class NotificationService {
-  requestCertificate(email: string, name: string, title: string) {
-    throw new Error('Method not implemented.');
-  }
   private readonly logger = new Logger(NotificationService.name);
   private readonly notificationServiceUrl: string;
 
@@ -40,6 +37,21 @@ export class NotificationService {
       );
     }
   }
+  // শেষ lesson complete হলে certificate বানানো হয়; Go service down থাকলেও progress সেভ থাকে
+  async requestCertificate(studentEmail: string, studentName: string, courseTitle: string): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.httpService.post(`${this.notificationServiceUrl}/certificates`, {
+          studentEmail,
+          studentName,
+          courseTitle,
+        }),
+      );
+    } catch (error) {
+      this.logger.error(`Certificate তৈরি করতে ব্যর্থ: ${(error as AxiosError).message}`);
+    }
+  }
+
   async markAsRead(notificationId: number): Promise<void> {
   try {
     await firstValueFrom(
